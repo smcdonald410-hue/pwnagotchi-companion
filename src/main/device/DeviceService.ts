@@ -9,7 +9,7 @@ import type {
   DeviceHealth,
   DeviceMode,
   DeviceStatus,
-  DiagnosticCheck, DisplayFrame, HandshakeInfo, HandshakeDetails, PluginInfo, StorePlugin, WpaSecStatus, CaptureDownloadResult
+  DiagnosticCheck, DisplayFrame, HandshakeInfo, HandshakeDetails, PluginInfo, StorePlugin, WpaSecStatus, CaptureDownloadResult, DeviceWebUi
 } from '../../shared/types'
 
 /**
@@ -19,6 +19,7 @@ import type {
  */
 export interface DeviceService {
   connect(target: ConnectionTarget): Promise<DeviceInfo>
+  getWebUiUrl(ui: DeviceWebUi): string
   disconnect(): Promise<void>
   getStatus(): Promise<DeviceStatus>
   getHealth(): Promise<DeviceHealth>

@@ -10,7 +10,7 @@ import type {
   DeviceMode,
   DeviceStatus,
   AppearancePreset, DeviceProfile, DiagnosticCheck, DisplayFrame, ImportPreview, SelectedImage,
-  HandshakeInfo, HandshakeDetails, PluginInfo, StorePlugin, WpaSecStatus, DeviceArchitecture, DeviceUpdateCheck, CaptureDownloadResult
+  HandshakeInfo, HandshakeDetails, PluginInfo, StorePlugin, WpaSecStatus, DeviceArchitecture, DeviceUpdateCheck, CaptureDownloadResult, DeviceWebUi
 } from '../shared/types'
 
 export interface DeviceApi {
@@ -36,6 +36,7 @@ export interface DeviceApi {
   getWpaSecStatus(): Promise<WpaSecStatus>
   checkDeviceUpdates(architecture: DeviceArchitecture): Promise<DeviceUpdateCheck>
   openDeviceRelease(version: string): Promise<void>
+  openDeviceWebUi(ui: DeviceWebUi): Promise<void>
   diagnostics(target?: ConnectionTarget): Promise<DiagnosticCheck[]>
   exportBackup(id: string): Promise<boolean>
   previewImport(): Promise<ImportPreview | null>

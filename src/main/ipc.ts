@@ -42,6 +42,10 @@ export function registerIpcHandlers(service: DeviceService, store: DesktopStore)
     return checkDeviceUpdates(status.info.version, architecture)
   })
   ipcMain.handle(IPC.openDeviceRelease, (_e, version: string) => shell.openExternal(releaseUrl(version)))
+  ipcMain.handle(IPC.openDeviceWebUi, (_e, ui: unknown) => {
+    if (ui !== 'pwnagotchi' && ui !== 'bettercap') throw new Error('Unknown device web UI')
+    return shell.openExternal(service.getWebUiUrl(ui))
+  })
   ipcMain.handle(IPC.diagnostics, async (_e, target?: ConnectionTarget) => {
     if (target) return connectionDiagnostics(target)
     return service.diagnostics()

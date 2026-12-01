@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { DeviceMode, DeviceStatus } from '../../../shared/types'
+import type { DeviceMode, DeviceStatus, DeviceWebUi } from '../../../shared/types'
 import ConfirmModal from './ConfirmModal'
 import LiveDisplay from './LiveDisplay'
 import DeviceHealthPanel from './DeviceHealthPanel'
@@ -23,6 +23,16 @@ export default function Dashboard({ status, onBusyChange, onModeChanged }: Props
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const [webUiError, setWebUiError] = useState<string | null>(null)
+
+  const openWebUi = async (ui: DeviceWebUi): Promise<void> => {
+    setWebUiError(null)
+    try {
+      await window.api.openDeviceWebUi(ui)
+    } catch (err) {
+      setWebUiError(err instanceof Error ? err.message : String(err))
+    }
+  }
 
   const switchMode = async (): Promise<void> => {
     if (!target) return
@@ -62,6 +72,15 @@ export default function Dashboard({ status, onBusyChange, onModeChanged }: Props
       </section>
       <LiveDisplay paused={busy} simulated={info?.connection === 'mock'} />
       <DeviceHealthPanel />
+      {info?.connection === 'ssh' && <section className="panel">
+        <h3>Device web interfaces</h3>
+        <p className="muted small">Open the device interfaces in your default browser. Pwnagotchi uses its configured web UI port; Bettercap uses port 8081.</p>
+        <div className="row">
+          <button className="btn btn-secondary" onClick={() => openWebUi('pwnagotchi')}>Open Pwnagotchi web UI</button>
+          <button className="btn btn-secondary" onClick={() => openWebUi('bettercap')}>Open Bettercap web UI</button>
+        </div>
+        {webUiError && <div className="error-box" role="alert">{webUiError}</div>}
+      </section>}
       {info?.connection === 'mock' && <div className="display-mock">
         <div className="display-header">
           <span>{info?.hostname}</span>

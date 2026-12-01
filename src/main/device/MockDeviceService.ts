@@ -9,6 +9,7 @@ import type {
   DeviceHealth,
   DeviceMode,
   DeviceStatus,
+  DeviceWebUi,
   DiagnosticCheck, DisplayFrame, HandshakeInfo, HandshakeDetails, PluginInfo, StorePlugin, WpaSecStatus
 } from '../../shared/types'
 import { deepClone, formatValue, getPath, setPath } from '../../shared/configPath'
@@ -50,6 +51,10 @@ export class MockDeviceService implements DeviceService {
 
   async disconnect(): Promise<void> {
     this.connected = false
+  }
+
+  getWebUiUrl(_ui: DeviceWebUi): string {
+    throw new Error('Web UI links are unavailable for the simulated device')
   }
 
   async getStatus(): Promise<DeviceStatus> {

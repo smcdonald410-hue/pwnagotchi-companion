@@ -6,6 +6,7 @@ import type {
   ConfigTree,
   ConnectionTarget,
   DeviceInfo,
+  DeviceWebUi,
   DeviceHealth,
   DeviceMode,
   DeviceStatus,
@@ -32,6 +33,10 @@ export class DeviceManager implements DeviceService {
     const info = await service.connect(target)
     this.active = service
     return info
+  }
+
+  getWebUiUrl(ui: DeviceWebUi): string {
+    return this.require().getWebUiUrl(ui)
   }
 
   async disconnect(): Promise<void> {

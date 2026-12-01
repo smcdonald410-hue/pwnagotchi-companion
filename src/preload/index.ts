@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC, type ConfigChange, type ConnectionTarget, type DeviceMode } from '../shared/types'
+import { IPC, type ConfigChange, type ConnectionTarget, type DeviceMode, type DeviceWebUi } from '../shared/types'
 import type { DeviceApi } from './index.d'
 
 const api: DeviceApi = {
@@ -25,6 +25,7 @@ const api: DeviceApi = {
   getWpaSecStatus: () => ipcRenderer.invoke(IPC.getWpaSecStatus),
   checkDeviceUpdates: (architecture) => ipcRenderer.invoke(IPC.checkDeviceUpdates, architecture),
   openDeviceRelease: (version) => ipcRenderer.invoke(IPC.openDeviceRelease, version),
+  openDeviceWebUi: (ui) => ipcRenderer.invoke(IPC.openDeviceWebUi, ui),
   diagnostics: (target) => ipcRenderer.invoke(IPC.diagnostics, target),
   exportBackup: (id) => ipcRenderer.invoke(IPC.exportBackup, id),
   previewImport: () => ipcRenderer.invoke(IPC.previewImport),

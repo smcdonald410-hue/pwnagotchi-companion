@@ -3,6 +3,16 @@ import { createServer } from 'net'
 import { validatePng } from '../src/main/device/display'
 import { pluginFields } from '../src/shared/plugins'
 import { connectionDiagnostics } from '../src/main/connectionDiagnostics'
+import { deviceWebUiUrl } from '../src/main/device/webUiLinks'
+
+describe('device web UI links', () => {
+  it('creates HTTP links for hostnames and IPv6 addresses with validated ports', () => {
+    expect(deviceWebUiUrl('pwnagotchi.local', 'pwnagotchi', 8080)).toBe('http://pwnagotchi.local:8080/')
+    expect(deviceWebUiUrl('fe80::1', 'bettercap', 8081)).toBe('http://[fe80::1]:8081/')
+    expect(() => deviceWebUiUrl('user@host', 'pwnagotchi', 8080)).toThrow('address')
+    expect(() => deviceWebUiUrl('pwnagotchi.local', 'pwnagotchi', 0)).toThrow('port')
+  })
+})
 
 describe('display validation', () => {
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aL1sAAAAASUVORK5CYII='

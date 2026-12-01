@@ -4,6 +4,7 @@
 
 export type ConnectionKind = 'mock' | 'ssh'
 export type DeviceMode = 'AUTO' | 'MANU'
+export type DeviceWebUi = 'pwnagotchi' | 'bettercap'
 
 export interface ConnectionTarget {
   kind: ConnectionKind
@@ -232,5 +233,6 @@ export const IPC = {
   launchImager: 'desktop:launchImager',
   selectImage: 'desktop:selectImage',
   checkDeviceUpdates: 'desktop:checkDeviceUpdates',
-  openDeviceRelease: 'desktop:openDeviceRelease'
+  openDeviceRelease: 'desktop:openDeviceRelease',
+  openDeviceWebUi: 'desktop:openDeviceWebUi'
 } as const

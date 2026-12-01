@@ -89,6 +89,23 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
+describe('SSH web UI shortcuts', () => {
+  it('uses the configured Pwnagotchi port and Bettercap web UI port', async () => {
+    current = 'main.name = "test-device"\nui.web.enabled = true\nui.web.port = 9090\n'
+    const service = await connectedService()
+    expect(service.getWebUiUrl('pwnagotchi')).toBe('http://test-device:9090/')
+    expect(service.getWebUiUrl('bettercap')).toBe('http://test-device:8081/')
+    await service.disconnect()
+  })
+
+  it('reports when the Pwnagotchi web UI is disabled', async () => {
+    current = 'main.name = "test-device"\nui.web.enabled = false\n'
+    const service = await connectedService()
+    expect(() => service.getWebUiUrl('pwnagotchi')).toThrow('disabled')
+    await service.disconnect()
+  })
+})
+
 async function complete<T>(promise: Promise<T>): Promise<T> {
   await vi.runAllTimersAsync()
   return promise

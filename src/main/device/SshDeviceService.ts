@@ -9,6 +9,7 @@ import type {
   DeviceHealth,
   DeviceMode,
   DeviceStatus,
+  DeviceWebUi,
   DiagnosticCheck, DisplayFrame, HandshakeInfo, HandshakeDetails, PluginInfo, StorePlugin, WpaSecStatus, CaptureDownloadResult
 } from '../../shared/types'
 import { deepClone, formatValue, getPath } from '../../shared/configPath'
@@ -26,6 +27,7 @@ import { wpaSecStatusCommand, parseWpaUploadStatus } from './wpaSecStatus'
 import { pluginCatalog, pluginDiscoveryCommand, parsePluginDiscovery, replacePlugin } from './plugins'
 import { parseSystemHealth, systemHealthCommand } from './deviceHealth'
 import { parseStoreCatalog, parseStoreResult, storeCommand } from './pwnStore'
+import { deviceWebUiUrl } from './webUiLinks'
 
 const BACKUP_DIR = '/etc/pwnagotchi/companion-backups'
 const BACKUP_ID_RE = /^backup-[0-9]{8}-[0-9]{6}(?:-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?\.toml$/
@@ -37,6 +39,7 @@ const BACKUP_ID_RE = /^backup-[0-9]{8}-[0-9]{6}(?:-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a
  */
 export class SshDeviceService implements DeviceService {
   private client: SshClient | null = null
+  private host: string | null = null
   private sudo = ''
   private config: ConfigTree | null = null
   private info: DeviceInfo | null = null
@@ -65,6 +68,7 @@ export class SshDeviceService implements DeviceService {
     await client.connect()
 
     this.client = client
+    this.host = target.host.trim()
     this.sudo = target.username.trim() === 'root' ? '' : 'sudo -n '
     this.connectedAt = Date.now()
 
@@ -82,10 +86,33 @@ export class SshDeviceService implements DeviceService {
     if (this.mutating) throw new Error('Wait for the current device operation to finish')
     this.client?.disconnect()
     this.client = null
+    this.host = null
     this.config = null
     this.info = null
     this.preview = null
     this.importPreview = null
+  }
+
+  getWebUiUrl(ui: DeviceWebUi): string {
+    this.ensureConnected()
+    if (!this.host || !this.config) throw new Error('Not connected to a device')
+
+    if (ui === 'pwnagotchi') {
+      const enabled = getPath(this.config, 'ui.web.enabled')
+      if (enabled === false) {
+        throw new Error('The Pwnagotchi web UI is disabled in the device configuration')
+      }
+      if (enabled !== undefined && typeof enabled !== 'boolean') {
+        throw new Error('The Pwnagotchi web UI enabled setting is invalid')
+      }
+      const configuredPort = getPath(this.config, 'ui.web.port')
+      const port = configuredPort === undefined ? 8080 : configuredPort
+      if (typeof port !== 'number') throw new Error('The Pwnagotchi web UI port is invalid')
+      return deviceWebUiUrl(this.host, ui, port)
+    }
+
+    if (ui === 'bettercap') return deviceWebUiUrl(this.host, ui, 8081)
+    throw new Error('Unknown device web UI')
   }
 
   async getStatus(): Promise<DeviceStatus> {
