@@ -1,6 +1,6 @@
 # Pwnagotchi Companion
 
-A desktop application for setting up and managing Pwnagotchi devices over SSH,
+A desktop companion for setting up and managing Pwnagotchi devices over SSH,
 with a simulator for trying the interface without a device.
 
 ## Development
