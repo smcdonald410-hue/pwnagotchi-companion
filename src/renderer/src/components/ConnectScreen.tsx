@@ -153,6 +153,16 @@ export default function ConnectScreen({ onConnected, onSetup }: Props): React.JS
         <button className="btn btn-primary" onClick={connect} disabled={busy}>
           {busy ? 'Connecting…' : 'Connect'}
         </button>
+        {busy && (
+          <div
+            className="connection-progress"
+            role="progressbar"
+            aria-label="Connecting to device"
+            aria-valuetext="Connection in progress"
+          >
+            <span className="connection-progress-bar" />
+          </div>
+        )}
         <button className="btn btn-secondary" onClick={onSetup} disabled={busy}>New device / microSD setup</button>
       </div>
     </div>
