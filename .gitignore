@@ -1,0 +1,15 @@
+node_modules/
+out/
+release/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.pcap
+*.pcapng
+known_hosts.json
+companion-settings.json
